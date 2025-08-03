@@ -1,29 +1,43 @@
 package ru.skypro.homework.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ru.skypro.homework.dto.NewPasswordDto;
-import ru.skypro.homework.dto.UserDto;
+import ru.skypro.homework.dto.*;
 import ru.skypro.homework.service.UserService;
 
-@Tag(name = "Пользователи")
+import javax.validation.Valid;
+
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
 
-    @Operation(summary = "Обновить пароль")
-    @PostMapping("/set_password")
-    public void setPassword(@RequestBody NewPasswordDto newPassword) {
-        userService.updatePassword(newPassword);
+    @GetMapping("/me")
+    public ResponseEntity<UserDto> getUser() {
+        return ResponseEntity.ok(userService.getUser());
     }
 
-    @Operation(summary = "Получить информацию о пользователе")
-    @GetMapping("/me")
-    public UserDto getUser() {
-        return userService.getCurrentUser();
+    @PatchMapping("/me")
+    public ResponseEntity<UserDto> updateUser(@Valid @RequestBody UpdateUserDto updateUserDto) {
+        return ResponseEntity.ok(userService.updateUser(updateUserDto));
+    }
+
+    @PostMapping("/setPassword")
+    public ResponseEntity<Void> setPassword(@Valid @RequestBody NewPasswordDto newPasswordDto) {
+        userService.updatePassword(newPasswordDto);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<UserDto> register(@Valid @RequestBody Register register) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(register));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@Valid @RequestBody Login login) {
+        return ResponseEntity.ok(userService.login(login));
     }
 }

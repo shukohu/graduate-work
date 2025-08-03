@@ -25,7 +25,7 @@ class UserServiceImplTest {
 
     @Test
     void updatePassword_ShouldUpdateWhenCurrentPasswordValid() {
-        NewPasswordDto dto = new NewPasswordDto();
+        NewPasswordDto dto = new NewPasswordDto("\"skyPro125\"","\"SkyPro678\"");
         dto.setCurrentPassword("oldPass");
         dto.setNewPassword("newPass");
 

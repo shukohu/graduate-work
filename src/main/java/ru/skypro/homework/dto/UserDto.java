@@ -2,6 +2,7 @@ package ru.skypro.homework.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.testng.ITestResult;
 
 @Data
 @Schema(description = "Информация о пользователе")
@@ -26,4 +27,8 @@ public class UserDto {
 
     @Schema(description = "Ссылка на аватар")
     private String image;
+
+    public static ITestResult builder() {
+            return null;
+    }
 }

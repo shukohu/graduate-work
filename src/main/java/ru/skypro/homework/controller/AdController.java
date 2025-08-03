@@ -1,14 +1,14 @@
 package ru.skypro.homework.controller;
 
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
 import ru.skypro.homework.service.AdService;
+
+import javax.validation.Valid;
+import java.util.List;
 
 @Tag(name = "Объявления")
 @RestController
@@ -17,25 +17,34 @@ import ru.skypro.homework.service.AdService;
 public class AdController {
     private final AdService adService;
 
-    @Operation(summary = "Получить все объявления")
     @GetMapping
-    public AdsDto getAllAds() {
-        return adService.getAllAds();
+    public ResponseEntity<AdsDto> getAllAds() {
+        return ResponseEntity.ok(adService.getAllAds());
     }
 
-    @Operation(summary = "Добавить объявление")
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public AdDto addAd(
-            @RequestPart("properties") CreateOrUpdateAdDto properties,
-            @RequestPart("image") MultipartFile image) {
-        return adService.createAd(properties, image);
+    @GetMapping("/{id}")
+    public ResponseEntity<AdDto> getAdById(@PathVariable Integer id) {
+        return ResponseEntity.ok(adService.getAdById(id));
     }
 
-    @Operation(summary = "Удалить объявление")
+    @PostMapping
+    public ResponseEntity<AdDto> createAd(@Valid @RequestBody CreateOrUpdateAdDto createOrUpdateAdDto) {
+        return ResponseEntity.ok(adService.createAd(createOrUpdateAdDto));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<AdDto> updateAd(@PathVariable Integer id, @Valid @RequestBody CreateOrUpdateAdDto dto) {
+        return ResponseEntity.ok(adService.updateAd(id, dto));
+    }
+
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAd(@PathVariable Integer id) {
+    public ResponseEntity<Void> deleteAd(@PathVariable Integer id) {
         adService.deleteAd(id);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<List<AdDto>> getMyAds() {
+        return ResponseEntity.ok(adService.getAdsByUser(1));
     }
 }

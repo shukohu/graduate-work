@@ -23,4 +23,8 @@ public class CommentDto {
 
     @Schema(description = "Текст комментария")
     private String text;
+
+    public static Object builder() {
+        return null;
+    }
 }

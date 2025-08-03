@@ -2,7 +2,6 @@ package ru.skypro.homework.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
 import ru.skypro.homework.dto.*;
 import ru.skypro.homework.model.AdEntity;
 import ru.skypro.homework.repository.AdRepository;
@@ -29,7 +28,7 @@ public class AdServiceImpl implements AdService {
     }
 
     @Override
-    public AdDto createAd(CreateOrUpdateAdDto properties, MultipartFile image) {
+    public AdDto createAd(CreateOrUpdateAdDto properties) {
         return null;
     }
 
