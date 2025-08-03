@@ -1,0 +1,24 @@
+package ru.skypro.homework.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+
+@Data
+@Schema(description = "Информация об объявлении")
+public class AdDto {
+    @Schema(description = "ID автора", example = "1")
+    private Integer author;
+
+    @Schema(description = "Ссылка на изображение", example = "/images/1.jpg")
+    private String image;
+
+    @Schema(description = "ID объявления", example = "1")
+    private Integer pk;
+
+    @Schema(description = "Цена", example = "10000")
+    private Integer price;
+
+    @Schema(description = "Заголовок", example = "Продам ноутбук")
+    private String title;
+}
