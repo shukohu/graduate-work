@@ -19,6 +19,7 @@ public class NewPasswordDto {
     @Size(min = 8, max = 16)
     @Schema(description = "Новый пароль", example = "SkyPro678")
     private String newPassword;
+
 }
 
 

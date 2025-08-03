@@ -4,9 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import ru.skypro.homework.dto.NewPasswordDto;
-import ru.skypro.homework.dto.Role;
-import ru.skypro.homework.dto.UserDto;
+import ru.skypro.homework.dto.*;
 import ru.skypro.homework.model.UserEntity;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.UserService;
@@ -32,6 +30,27 @@ public class UserServiceImpl implements UserService {
         UserEntity entity = getCurrentUserEntity();
         return mapToDto(entity);
     }
+
+    @Override
+    public String login(Login login) {
+        return "";
+    }
+
+    @Override
+    public UserDto register(Register register) {
+        return new UserDto();
+    }
+
+    @Override
+    public UserDto updateUser(UpdateUserDto updateUserDto) {
+        return new UserDto();
+    }
+
+    @Override
+    public UserDto getUser() {
+        return new UserDto();
+    }
+
 
     private UserEntity getCurrentUserEntity() {
         return userRepository.findByEmail("current@user.com")
