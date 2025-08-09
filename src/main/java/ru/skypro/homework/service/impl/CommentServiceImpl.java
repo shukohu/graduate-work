@@ -68,7 +68,7 @@ public class CommentServiceImpl implements CommentService {
 
     private CommentDto toDto(CommentEntity comment) {
         return CommentDto.builder()
-                .pk(comment.getPk())
+                .id(comment.getPk())
                 .author(comment.getAuthor())
                 .authorFirstName(comment.getAuthorFirstName())
                 .authorImage(comment.getAuthorImage())
