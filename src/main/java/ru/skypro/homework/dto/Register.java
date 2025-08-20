@@ -1,11 +1,18 @@
 package ru.skypro.homework.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.*;
 
 @Data
+@Schema(description = "Регистрация пользователя")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Register {
-
-    private String username;
+    private String email;
     private String password;
     private String firstName;
     private String lastName;
