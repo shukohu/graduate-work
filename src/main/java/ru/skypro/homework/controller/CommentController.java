@@ -1,46 +1,44 @@
 package ru.skypro.homework.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import ru.skypro.homework.dto.CommentDto;
+import ru.skypro.homework.dto.CommentsDto;
 import ru.skypro.homework.dto.CreateOrUpdateCommentDto;
 import ru.skypro.homework.service.CommentService;
 
-import javax.validation.Valid;
-import java.util.List;
 
 @Tag(name = "Комментарии")
 @RestController
-@RequestMapping("/ads")
+@RequestMapping("/ads/{adId}/comments")
 @RequiredArgsConstructor
 public class CommentController {
     private final CommentService commentService;
 
+    @Operation(summary = "Получить комментарии к объявлению")
     @GetMapping
-    public ResponseEntity<List<CommentDto>> getComments(@PathVariable Integer adId) {
-        return ResponseEntity.ok(commentService.getCommentsByAdId(adId));
+    public CommentsDto getComments(@PathVariable Integer adId) {
+        return commentService.getComments(adId);
     }
 
-    @GetMapping("/{commentId}")
-    public ResponseEntity<CommentDto> getCommentById(@PathVariable Integer adId, @PathVariable Integer commentId) {
-        return ResponseEntity.ok(commentService.getCommentById(adId, commentId));
-    }
-
+    @Operation(summary = "Создать комментарий")
     @PostMapping
-    public ResponseEntity<CommentDto> createComment(@PathVariable Integer adId, @Valid @RequestBody CreateOrUpdateCommentDto dto) {
-        return ResponseEntity.ok(commentService.createComment(adId, dto));
+    public CommentDto addComment (@PathVariable Integer adId,@RequestBody CreateOrUpdateCommentDto dto, Authentication authentication) {
+        return commentService.addComment(adId, authentication.getName(), dto);
     }
 
-    @PatchMapping("/{commentId}")
-    public ResponseEntity<CommentDto> updateComment(@PathVariable Integer adId, @PathVariable Integer commentId, @Valid @RequestBody CreateOrUpdateCommentDto dto) {
-        return ResponseEntity.ok(commentService.updateComment(adId, commentId, dto));
+    @Operation(summary = "Обновить комментарий")
+    @PutMapping("/{commentId}")
+    public CommentDto updateComment(@PathVariable Integer adId, @PathVariable Integer commentId, @RequestBody CreateOrUpdateCommentDto dto, Authentication authentication) {
+        return commentService.updateComment(adId, commentId, authentication.getName(), dto);
     }
 
+    @Operation(summary = "Удалить комментарий")
     @DeleteMapping("/{commentId}")
-    public ResponseEntity<Void> deleteComment(@PathVariable Integer adId, @PathVariable Integer commentId) {
-        commentService.deleteComment(adId, commentId);
-        return ResponseEntity.ok().build();
+    public void deleteComment(@PathVariable Integer adId, @PathVariable Integer commentId, Authentication authentication) {
+        commentService.deleteComment(adId, commentId,authentication.getName());
     }
 }

@@ -11,8 +11,17 @@ public interface CommentMapper {
 
     @Mapping(source = "user.id", target = "userId")
     @Mapping(source = "ad.id", target = "adId")
+    @Mapping(target = "authorFirstName", source = "author.firstName")
+    @Mapping(target = "pk", source = "id")
+    @Mapping(target = "text", source = "text")
+    @Mapping(target = "authorImage", expression = "java(entity.getAuthor().getImage()==null?null:\"/images/\"+entity.getAuthor().getImage())")
     CommentDto toDto(CommentEntity comment);
 
+
     @Mapping(source = "adId", target = "ad.id")
+    @Mapping(target = "ad", ignore = true)
+    @Mapping(target = "id",ignore = true)
+    @Mapping(target = "author", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     CommentEntity toEntity(CreateOrUpdateCommentDto dto);
 }

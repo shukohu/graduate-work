@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import javax.persistence.*;
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Data
 @Entity
@@ -23,18 +23,15 @@ public class CommentEntity {
     @Column(length = 1024, nullable = false)
     private String text;
 
-    @Column(name = "created_at", nullable = false)
-    private Instant createdAt;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private UserEntity user;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_author")
+    private UserEntity author;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ad_id",nullable = false)
     private AdEntity ad;
 
-    public static Object builder() {
-            return null;
-    }
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+
 }

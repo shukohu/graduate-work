@@ -9,6 +9,8 @@ import ru.skypro.homework.model.UserEntity;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.AuthService;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -16,27 +18,23 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public boolean login(Login login) {
-        return userRepository.findByEmail(login.getUsername())
-                .map(user -> passwordEncoder.matches(login.getPassword(), user.getPassword()))
-                .orElse(false);
+    public void register(Register register) {
+        if (userRepository.findByEmail(register.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("User already exist");
+        }
+        UserEntity user = UserEntity.builder()
+                .email(register.getEmail())
+                .password(passwordEncoder.encode(register.getPassword()))
+                .firstName(register.getFirstName())
+                .lastName(register.getLastName())
+                .phone(register.getPhone())
+                .role(register.getRole())
+                .build();
+        userRepository.save(user);
     }
 
     @Override
-    public boolean register(Register register) {
-        if (userRepository.existsByEmail(register.getUsername())) {
-            return false;
-        }
+    public void login(Login login) {
 
-        UserEntity user = new UserEntity();
-        user.setEmail(register.getUsername());
-        user.setPassword(passwordEncoder.encode(register.getPassword()));
-        user.setFirstName(register.getFirstName());
-        user.setLastName(register.getLastName());
-        user.setPhone(register.getPhone());
-        user.setRole(register.getRole().name());
-
-        userRepository.save(user);
-        return true;
     }
 }

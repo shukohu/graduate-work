@@ -4,12 +4,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import ru.skypro.homework.dto.NewPasswordDto;
 import ru.skypro.homework.model.UserEntity;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.impl.UserServiceImpl;
+
+
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -18,27 +20,22 @@ import static org.mockito.Mockito.*;
 class UserServiceImplTest {
     @Mock
     private UserRepository userRepository;
-    @Mock
-    private PasswordEncoder passwordEncoder;
     @InjectMocks
     private UserServiceImpl userService;
 
+    public UserServiceImplTest() {
+        MockitoAnnotations.openMocks(this);
+    }
+
     @Test
-    void updatePassword_ShouldUpdateWhenCurrentPasswordValid() {
-        NewPasswordDto dto = new NewPasswordDto("\"skyPro125\"","\"SkyPro678\"");
-        dto.setCurrentPassword("oldPass");
-        dto.setNewPassword("newPass");
-
+    void testFindUserById() {
         UserEntity user = new UserEntity();
-        user.setPassword("encodedOldPass");
+        user.setId(1);
+        user.setUsername("test");
 
-        when(userRepository.findByEmail(any())).thenReturn(java.util.Optional.of(user));
-        when(passwordEncoder.matches("oldPass", "encodedOldPass")).thenReturn(true);
-        when(passwordEncoder.encode("newPass")).thenReturn("encodedNewPass");
-
-        userService.updatePassword(dto);
-
-        assertEquals("encodedNewPass", user.getPassword());
-        verify(userRepository).save(user);
+        when(userRepository.findById(1)).thenReturn(Optional.of(user));
+        UserEntity result = userService.getUserById(1);
+        assertNotNull(result);
+        assertEquals("test", result.getUsername());
     }
 }

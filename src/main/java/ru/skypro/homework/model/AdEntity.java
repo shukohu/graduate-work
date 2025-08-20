@@ -28,12 +28,11 @@ public class AdEntity {
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private UserEntity user;
+    @JoinColumn(name = "author_id")
+    private UserEntity author;
 
     @OneToMany(mappedBy = "ad", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<CommentEntity> commentEntities;
+    private List<CommentEntity> comments;
 
-    @Column(name = "image_path")
-    private String imagePath;
+    private String image;
 }

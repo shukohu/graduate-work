@@ -1,22 +1,19 @@
 package ru.skypro.homework.service;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.MockitoAnnotations;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
-import ru.skypro.homework.dto.Login;
 import ru.skypro.homework.model.UserEntity;
 import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.impl.AuthServiceImpl;
 
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@ExtendWith(MockitoExtension.class)
 class AuthServiceImplTest {
     @Mock
     private UserRepository userRepository;
@@ -25,18 +22,24 @@ class AuthServiceImplTest {
     @InjectMocks
     private AuthServiceImpl authService;
 
+    private AuthServiceImplTest() {
+        MockitoAnnotations.openMocks(this);
+    }
+
     @Test
-    void login_ShouldReturnTrueWhenPasswordMatches() {
-        Login login = new Login();
-        login.setUsername("user@test.com");
-        login.setPassword("pass");
-
+    void testRegisterUser() {
         UserEntity user = new UserEntity();
-        user.setPassword("encodedPass");
+        user.setUsername("new user");
+        user.setPassword("123");
 
-        when(userRepository.findByEmail("user@test.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.matches("pass", "encodedPass")).thenReturn(true);
+        when(passwordEncoder.encode("123")).thenReturn("encoded123");
+        when(userRepository.save(any(UserEntity.class))).thenReturn(user);
 
-        assertTrue(authService.login(login));
+        UserEntity result = authService.register(user);
+
+        assertNotNull(result);
+        assertEquals("newUser", result.getUsername());
+        verify(passwordEncoder, times(1)).encode("123");
+        verify(userRepository, times(1)).save(any(UserEntity.class));
     }
 }

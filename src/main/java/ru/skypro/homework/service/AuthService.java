@@ -4,6 +4,7 @@ import ru.skypro.homework.dto.Login;
 import ru.skypro.homework.dto.Register;
 
 public interface AuthService {
-    boolean login(Login login);
-    boolean register(Register register);
+    void register(Register register);
+
+    void login(Login login);
 }

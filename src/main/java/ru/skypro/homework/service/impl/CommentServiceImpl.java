@@ -3,77 +3,76 @@ package ru.skypro.homework.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.skypro.homework.dto.*;
+import ru.skypro.homework.exception.NotFoundException;
+import ru.skypro.homework.mapper.CommentMapper;
+import ru.skypro.homework.model.AdEntity;
+import org.springframework.security.access.AccessDeniedException;
 import ru.skypro.homework.model.CommentEntity;
+import ru.skypro.homework.model.UserEntity;
+import ru.skypro.homework.repository.AdRepository;
 import ru.skypro.homework.repository.CommentRepository;
+import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.CommentService;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class CommentServiceImpl implements CommentService {
 
     private final CommentRepository commentRepository;
+    private final AdRepository adRepository;
+    private final UserRepository userRepository;
+    private final CommentMapper commentMapper;
 
     @Override
-    public List<CommentDto> getCommentsByAdId(Integer adId) {
-        List<CommentEntity> comments = commentRepository.findByAdId(adId);
-        return comments.stream().map(this::toDto).collect(Collectors.toList());
-    }
-    @Override
-    public CommentDto getCommentById(Integer adId, Integer commentId) {
-        CommentEntity comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new NoSuchElementException("Comment not found"));
-        if (!comment.getAdId().equals(adId)) {
-            throw new IllegalArgumentException("Comment does not belong to the specified ad");
-        }
-        return toDto(comment);
-    }
-    @Override
-    public CommentDto createComment(Integer adId, CreateOrUpdateCommentDto dto) {
-        CommentEntity comment = CommentEntity.builder()
-                .adId(adId)
-                .author(CURRENT_USER_ID)
-                .authorFirstName("User"+CURRENT_USER_ID) // можно из UserService вытягивать, упрощаем
-                .authorImage(null)
-                .createdAt(Instant.now().toEpochMilli())
-                .text(dto.getText())
-                .build();
-        commentRepository.save(comment);
-        return toDto(comment);
-    }
-    @Override
-    public CommentDto updateComment(Integer adId, Integer commentId, CreateOrUpdateCommentDto dto) {
-        CommentEntity comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new NoSuchElementException("Comment not found"));
-        if (!comment.getAdId().equals(adId)) {
-            throw new IllegalArgumentException("Comment does not belong to the specified ad");
-        }
-        comment.setText(dto.getText());
-        commentRepository.save(comment);
-        return toDto(comment);
-    }
-    @Override
-    public void deleteComment(Integer adId, Integer commentId) {
-        CommentEntity comment = commentRepository.findById(commentId)
-                .orElseThrow(() -> new NoSuchElementException("Comment not found"));
-        if (!comment.getAdId().equals(adId)) {
-            throw new IllegalArgumentException("Comment does not belong to the specified ad");
-        }
-        commentRepository.delete(comment);
+    public CommentsDto getComments(Integer adId) {
+        AdEntity ad = adRepository.findById(adId).orElseThrow(() -> new NotFoundException("ad not found"));
+        List<CommentDto> list = commentRepository.findByAd(ad).stream().map(commentMapper::toDto).toList();
+        CommentsDto dto = new CommentsDto();
+        dto.setCount(list.size());
+        dto.setResults(list);
+        return dto;
     }
 
-    private CommentDto toDto(CommentEntity comment) {
-        return CommentDto.builder()
-                .id(comment.getPk())
-                .author(comment.getAuthor())
-                .authorFirstName(comment.getAuthorFirstName())
-                .authorImage(comment.getAuthorImage())
-                .createdAt(comment.getCreatedAt())
-                .text(comment.getText())
-                .build();
+    @Override
+    public CommentDto addComment(Integer adId, String username, CreateOrUpdateCommentDto dto) {
+        AdEntity ad = adRepository.findById(adId).orElseThrow(() -> new NotFoundException("ad not found"));
+        UserEntity author = userRepository.findByEmail(username).orElseThrow(() -> new NotFoundException("user not found"));
+        CommentEntity c = commentMapper.toEntity(dto);
+        c.setAd(ad);
+        c.setAuthor(author);
+        c.setCreatedAt(LocalDateTime.now());
+        return commentMapper.toDto(commentRepository.save(c));
+    }
+
+    @Override
+    public CommentDto updateComment(Integer adId, Integer commentId, String username, CreateOrUpdateCommentDto dto) {
+        CommentEntity c = commentRepository.findById(commentId).orElseThrow(() -> new NotFoundException("comment not found"));
+        if (!isOwnerOrAdmin(c.getAuthor().getEmail(), username)) {
+            throw new AccessDeniedException("forbidden");
+        }
+        c.setText(dto.getText());
+        return commentMapper.toDto(commentRepository.save(c));
+    }
+
+    @Override
+    public void deleteComment(Integer adId, Integer commentId, String username) {
+        CommentEntity c = commentRepository.findById(commentId).orElseThrow(() -> new NotFoundException("comment not found"));
+        if (!isOwnerOrAdmin(c.getAuthor().getEmail(), username)){
+            throw new AccessDeniedException("forbidden");
+        }
+        commentRepository.delete(c);
+    }
+
+    @Override
+    public CommentEntity getCommentById(int i) {
+        return null;
+    }
+
+    private boolean isOwnerOrAdmin(String ownerEmail, String username) {
+        if (ownerEmail.equals(username)) return true;
+        return userRepository.findByEmail(username).map(user -> user.getRole().name().equals("Admin")).orElse(false);
     }
 }

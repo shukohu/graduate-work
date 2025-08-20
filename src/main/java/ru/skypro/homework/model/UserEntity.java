@@ -1,11 +1,14 @@
 package ru.skypro.homework.model;
 
+import io.swagger.v3.oas.annotations.info.Contact;
 import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import ru.skypro.homework.dto.Role;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Data
 @Entity
@@ -30,12 +33,29 @@ public class UserEntity {
     @Column(nullable = false)
     private String phone;
 
-    @Column(nullable = false)
-    private String role = "USER";
-
-    @Column(name = "image_path")
-    private String imagePath;
+    private String image;
 
     @Column(nullable = false)
     private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private Role role;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<AdEntity> ads;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<CommentEntity> comments;
+
+    public static Contact builder() {
+        return null;
+    }
+
+    public void setUsername(String test) {
+    }
+
+    public String getUsername() {
+        return null;
+    }
 }

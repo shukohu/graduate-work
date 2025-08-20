@@ -1,14 +1,15 @@
 package ru.skypro.homework.service;
 import ru.skypro.homework.dto.*;
-import java.util.List;
+import ru.skypro.homework.model.CommentEntity;
+
 public interface CommentService {
-    List<CommentDto> getCommentsByAdId(Integer adId);
+    CommentsDto getComments(Integer adId);
 
-    CommentDto getCommentById(Integer AdId, Integer commentId);
+    CommentDto addComment(Integer adId, String Username, CreateOrUpdateCommentDto dto);
 
-    CommentDto createComment(Integer adId, CreateOrUpdateCommentDto dto);
+    CommentDto updateComment(Integer adId, Integer commentId, String username, CreateOrUpdateCommentDto dto);
 
-    CommentDto updateComment(Integer adId, Integer commentId, CreateOrUpdateCommentDto dto);
+    void deleteComment(Integer adId, Integer commentId, String username);
 
-    void deleteComment(Integer adId, Integer commentId);
+    CommentEntity getCommentById(int i);
 }

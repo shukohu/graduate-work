@@ -1,18 +1,26 @@
 package ru.skypro.homework.service;
 
 import ru.skypro.homework.dto.*;
+import ru.skypro.homework.model.AdEntity;
 
 import javax.validation.Valid;
-import java.util.List;
 
 public interface AdService {
     AdsDto getAllAds();
-    AdDto createAd(CreateOrUpdateAdDto properties);
-    void deleteAd(Integer id);
 
-    AdDto getAdById(Integer id);
+    void deletedAd(Integer id, String username);
 
-    AdDto updateAd(Integer id, @Valid CreateOrUpdateAdDto dto);
+    AdDto createAd(@Valid CreateOrUpdateAdDto dto, String name);
 
-    List<AdDto> getAdsByUser(int i);
+    AdDto addAd(CreateOrUpdateAdDto dto, String name, String fileName);
+
+    ExtendedAdDto getAd(Integer id);
+
+    AdDto updateAd(Integer id, CreateOrUpdateAdDto dto, String username);
+
+    AdsDto getMyAds(String username);
+
+    String updateAdImage(Integer id, String name, String fileName);
+
+    AdEntity getAdById(int i);
 }

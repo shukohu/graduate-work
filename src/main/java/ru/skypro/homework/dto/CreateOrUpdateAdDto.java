@@ -20,4 +20,8 @@ public class CreateOrUpdateAdDto {
     @Schema(description = "Описание", minLength = 8, maxLength = 64)
     @Size(min = 8, max = 64)
     private String description;
+
+    public CreateOrUpdateAdDto(String t, int i, String d) {
+
+    }
 }
