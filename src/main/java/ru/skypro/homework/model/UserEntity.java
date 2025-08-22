@@ -1,10 +1,6 @@
 package ru.skypro.homework.model;
 
-import io.swagger.v3.oas.annotations.info.Contact;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import ru.skypro.homework.dto.Role;
 
 import javax.persistence.*;
@@ -12,9 +8,9 @@ import java.util.List;
 
 @Data
 @Entity
-@Getter
-@Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "users")
 public class UserEntity {
     @Id
@@ -48,14 +44,7 @@ public class UserEntity {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<CommentEntity> comments;
 
-    public static Contact builder() {
-        return null;
-    }
-
-    public void setUsername(String test) {
-    }
-
     public String getUsername() {
-        return null;
+        return getUsername();
     }
 }

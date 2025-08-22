@@ -9,15 +9,13 @@ public interface UserService {
 
     String login(Login login);
 
-    UserDto register(Register register);
 
     UserDto updateUser(String name, UpdateUserDto updateUserDto);
 
-    UserDto getUser(String name);
 
     void changePassword(String username, NewPasswordDto dto);
 
     String updateUserImage(String username, byte[] content, String originalFileName);
 
-    UserEntity getUserById(int i);
+    UserEntity getUserById(Integer id);
 }

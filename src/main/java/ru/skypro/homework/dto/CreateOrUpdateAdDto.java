@@ -21,7 +21,7 @@ public class CreateOrUpdateAdDto {
     @Size(min = 8, max = 64)
     private String description;
 
-    public CreateOrUpdateAdDto(String t, int i, String d) {
+    public CreateOrUpdateAdDto(String t, String i, int d) {
 
     }
 }

@@ -10,15 +10,51 @@ import ru.skypro.homework.model.UserEntity;
 import java.util.Collection;
 import java.util.List;
 
-@RequiredArgsConstructor
+/**
+ * Кастомная реализация UserDetails для Spring Security
+ * Обеспечивает интеграцию сущности UserEntity с Spring Security
+ */
+
+
+ @RequiredArgsConstructor
 public class UserPrincipal implements UserDetails {
     private final UserEntity user;
 
+
+    /**
+     * Получение authorities (ролей) пользователя
+     *
+     * @return коллекция granted authorities
+     */
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        Role role = Role.valueOf(user.getRole());
+        Role role = user.getRole();
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
+
+/**
+ * Получение пароля пользователя
+ *
+ * @return зашифрованный пароль
+ * Получение имени пользователя
+ * @return email пользователя
+ *
+ *Проверка, не истек ли срок действия аккаунта
+ *  @return true если аккаунт действителен
+ *
+ *  Проверка, не заблокирован ли аккаунт
+ *  @return true если аккаунт не заблокирован
+ *
+ *  Проверка, не истек ли срок действия учетных данных
+ *  @return true если учетные данные действительны
+ *
+ *  Проверка, активен ли аккаунт
+ *  @return true если аккаунт активен
+ *
+ *  Получение идентификатора пользователя
+ *  @return ID пользователя
+ */
 
     @Override public String getPassword() { return user.getPassword(); }
     @Override public String getUsername() { return user.getEmail(); }

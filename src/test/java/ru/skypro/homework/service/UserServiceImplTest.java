@@ -16,6 +16,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+
 @ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
     @Mock
@@ -31,11 +32,11 @@ class UserServiceImplTest {
     void testFindUserById() {
         UserEntity user = new UserEntity();
         user.setId(1);
-        user.setUsername("test");
+        user.setEmail("test");
 
         when(userRepository.findById(1)).thenReturn(Optional.of(user));
         UserEntity result = userService.getUserById(1);
         assertNotNull(result);
-        assertEquals("test", result.getUsername());
+        assertEquals("test", result.getEmail());
     }
 }

@@ -29,11 +29,11 @@ public class CurrentUserDetailsServiceTest {
     @Test
     void testLoadUserByUsername() {
         UserEntity user = new UserEntity();
-        user.setUsername("admin");
+        user.setEmail("admin");
         user.setPassword("encodedPassword");
 
         when(userRepository.findByUsername("admin")).thenReturn(Optional.of(user));
-        UserDetails result = currentUserDetailsService.loadUserBtUsername("admin");
+        UserDetails result = currentUserDetailsService.loadUserByUsername("admin");
 
         assertNotNull(result);
         assertEquals("admin", result.getUsername());

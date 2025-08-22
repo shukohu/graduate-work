@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import ru.skypro.homework.dto.AdDto;
+import ru.skypro.homework.dto.AdsDto;
 import ru.skypro.homework.dto.CreateOrUpdateAdDto;
 import ru.skypro.homework.service.AdService;
 
@@ -41,7 +42,7 @@ class AdControllerTest {
     }
     @Test
     void getAllAds_success() throws Exception {
-        Mockito.when(adService.getAllAds()).thenReturn(List.of(new AdDto(), new AdDto()));
+        Mockito.when(adService.getAllAds()).thenReturn((AdsDto) List.of(new AdDto(), new AdDto()));
 
         mockMvc.perform(get("/ads"))
                 .andExpect(status().isOk())

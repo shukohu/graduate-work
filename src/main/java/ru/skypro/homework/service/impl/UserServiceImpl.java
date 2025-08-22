@@ -13,6 +13,14 @@ import ru.skypro.homework.service.UserService;
 
 import java.io.IOException;
 import java.util.UUID;
+/**
+ * Сервис для управления пользователями
+ * Обеспечивает операции с профилями пользователей
+ *
+ * @author SkyPro Team
+ * @version 1.0
+ */
+
 
 
 @Service
@@ -22,6 +30,16 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder encoder;
     private final UserMapper userMapper;
     private final ImageService imageService;
+
+
+    /**
+     * Получение пользователя по идентификатору
+     *
+     * @param id уникальный идентификатор пользователя
+     * @return сущность пользователя
+     * @throws NotFoundException если пользователь с указанным ID не найден
+     */
+
 
     @Override
     public void updatePassword(String name, NewPasswordDto newPassword) {
@@ -38,10 +56,6 @@ public class UserServiceImpl implements UserService {
         return "";
     }
 
-    @Override
-    public UserDto register(Register register) {
-        return null;
-    }
 
     @Override
     public UserDto updateUser(String username, UpdateUserDto dto) {
@@ -50,11 +64,6 @@ public class UserServiceImpl implements UserService {
         u.setLastName(dto.getLastName());
         u.setPhone(dto.getPhone());
         return userMapper.toDto(userRepository.save(u));
-    }
-
-    @Override
-    public UserDto getUser(String name) {
-        return null;
     }
 
     @Override
@@ -76,11 +85,20 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException(e);
         }
     }
-
     @Override
-    public UserEntity getUserById(int i) {
-        return null;
+    public UserEntity getUserById(Integer id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User not found with id: " + id));
     }
+
+    /**
+     * Получение информации о текущем пользователе
+     *
+     * @param username имя пользователя (email)
+     * @return DTO с информацией о пользователе
+     * @throws NotFoundException если пользователь не найден
+     */
+
 
     private UserEntity find(String username) {
         return userRepository.findByEmail(username).orElseThrow(() -> new NotFoundException("user not found"));

@@ -11,11 +11,26 @@ import ru.skypro.homework.service.AuthService;
 
 import java.util.Optional;
 
+/**
+ * Сервис аутентификации и регистрации пользователей
+ * Обеспечивает процессы входа и регистрации в системе
+ *
+ * @author SkyPro Team
+ * @version 1.0
+ */
+
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    /**
+     * Регистрация нового пользователя в системе
+     *
+     * @param register DTO объект с данными для регистрации
+     * @throws IllegalArgumentException если пользователь с таким email уже существует
+     */
 
     @Override
     public void register(Register register) {
@@ -32,6 +47,11 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         userRepository.save(user);
     }
+    /**
+     * Аутентификация пользователя в системе
+     *
+     * @param login DTO объект с данными для входа
+     */
 
     @Override
     public void login(Login login) {
