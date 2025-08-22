@@ -1,47 +1,60 @@
 package ru.skypro.homework.service.impl;
 
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.stereotype.Service;
+import ru.skypro.homework.dto.Login;
 import ru.skypro.homework.dto.Register;
+import ru.skypro.homework.model.UserEntity;
+import ru.skypro.homework.repository.UserRepository;
 import ru.skypro.homework.service.AuthService;
 
+import java.util.Optional;
+
+/**
+ * Сервис аутентификации и регистрации пользователей
+ * Обеспечивает процессы входа и регистрации в системе
+ *
+ * @author SkyPro Team
+ * @version 1.0
+ */
+
 @Service
+@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    private final UserDetailsManager manager;
-    private final PasswordEncoder encoder;
-
-    public AuthServiceImpl(UserDetailsManager manager,
-                           PasswordEncoder passwordEncoder) {
-        this.manager = manager;
-        this.encoder = passwordEncoder;
-    }
-
-    @Override
-    public boolean login(String userName, String password) {
-        if (!manager.userExists(userName)) {
-            return false;
-        }
-        UserDetails userDetails = manager.loadUserByUsername(userName);
-        return encoder.matches(password, userDetails.getPassword());
-    }
+    /**
+     * Регистрация нового пользователя в системе
+     *
+     * @param register DTO объект с данными для регистрации
+     * @throws IllegalArgumentException если пользователь с таким email уже существует
+     */
 
     @Override
-    public boolean register(Register register) {
-        if (manager.userExists(register.getUsername())) {
-            return false;
+    public void register(Register register) {
+        if (userRepository.findByEmail(register.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("User already exist");
         }
-        manager.createUser(
-                User.builder()
-                        .passwordEncoder(this.encoder::encode)
-                        .password(register.getPassword())
-                        .username(register.getUsername())
-                        .roles(register.getRole().name())
-                        .build());
-        return true;
+        UserEntity user = UserEntity.builder()
+                .email(register.getEmail())
+                .password(passwordEncoder.encode(register.getPassword()))
+                .firstName(register.getFirstName())
+                .lastName(register.getLastName())
+                .phone(register.getPhone())
+                .role(register.getRole())
+                .build();
+        userRepository.save(user);
     }
+    /**
+     * Аутентификация пользователя в системе
+     *
+     * @param login DTO объект с данными для входа
+     */
 
+    @Override
+    public void login(Login login) {
+
+    }
 }
